@@ -46,6 +46,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     let chartCategoriasInstance = null;
     let chartBalanceInstance = null;
 
+    // Obtener la fecha actual en formato local YYYY-MM-DD (evita errores por zona horaria UTC)
+    function obtenerFechaHoyLocal() {
+        const hoy = new Date();
+        const anio = hoy.getFullYear();
+        const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+        const dia = String(hoy.getDate()).padStart(2, '0');
+        return `${anio}-${mes}-${dia}`;
+    }
+
+    // Bloquear fechas futuras en el selector del input date
+    inputFecha.max = obtenerFechaHoyLocal();
+
     // Subir imagen a ImgBB usando FormData + fetch + try/catch
     async function subirComprobanteImgBB(archivo) {
         try {
@@ -254,6 +266,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const tipo = selectTipo.value;
         const monto = parseFloat(inputMonto.value);
         const fecha = inputFecha.value;
+        const fechaHoy = obtenerFechaHoyLocal();
         const categoria = selectCategoria.value;
         const descripcion = inputDescripcion.value.trim();
         const idEditando = inputId.value;
@@ -262,6 +275,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (isNaN(monto) || monto <= 0) {
             errorDiv.textContent = 'El monto debe ser mayor a 0.';
             inputMonto.focus();
+            return;
+        }
+
+        if (!fecha) {
+            errorDiv.textContent = 'Debes seleccionar una fecha.';
+            inputFecha.focus();
+            return;
+        }
+
+        if (fecha > fechaHoy) {
+            errorDiv.textContent = 'La fecha del comprobante no puede ser futura.';
+            inputFecha.focus();
             return;
         }
 
@@ -303,6 +328,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         form.reset();
         inputId.value = '';
         urlComprobanteActual = null;
+        inputFecha.max = obtenerFechaHoyLocal();
         formTitle.textContent = 'Registrar Nuevo Gasto';
         btnSave.textContent = 'Guardar Gasto';
         btnCancel.classList.add('hidden');
